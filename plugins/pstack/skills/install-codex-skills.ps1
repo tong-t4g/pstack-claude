@@ -29,9 +29,15 @@ foreach ($name in $skills) {
 $stage = Join-Path $destination ('.pstack-' + [guid]::NewGuid())
 $null = [IO.Directory]::CreateDirectory($stage)
 try {
+    $reference = 'poteto-mode/references/codex-tools.md'
+    $stagedReference = Join-Path $stage 'codex-tools.md'
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $reference) -Destination $stagedReference
     foreach ($name in $skills) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Recurse -Force
     }
+    $targetReference = Join-Path $destination $reference
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($targetReference))
+    [IO.File]::Move($stagedReference, $targetReference, $true)
     foreach ($name in $skills) {
         $target = Join-Path $destination $name
         $backup = Join-Path $stage "old-$name"
@@ -51,4 +57,4 @@ try {
     throw "安装中断。临时副本和已替换的旧目录位于 $stage。错误：$_"
 }
 Remove-Item -LiteralPath $stage -Recurse -Force
-Write-Output "已将 $($skills.Count) 个技能安装到 $destination"
+Write-Output "已将 $($skills.Count) 个技能和 $reference 安装到 $destination"
